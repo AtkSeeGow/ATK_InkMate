@@ -1,0 +1,4 @@
+/.build/
+/firmware/InkMate/build/
+/firmware/InkMate/secrets.h
+/firmware/InkMate/src/waveshare/

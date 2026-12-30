@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InkMate · 裝置測試站</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#192724;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif}header{background:#142e2a;color:white}
+nav,main{width:min(1100px,93%);margin:auto}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:72px}strong{font-size:23px;letter-spacing:-.7px}nav span{color:#9be7c4;font-size:13px}
+main{padding:26px 0}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:17px}small,p,label{color:#586b65;font-size:13px}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:20px;margin-top:20px}
+section{background:white;border:1px solid #dbe3df;border-radius:16px;padding:20px;min-width:0}
+.right{display:grid;gap:16px;align-content:start;min-width:0}canvas{display:block;width:100%;margin:16px auto;border:7px solid #24322f;border-radius:10px;background:#fafafa}
+select,button{border-radius:9px;border:1px solid #cedbd5;padding:10px 14px;background:white;color:#193d34;font:inherit;cursor:pointer;max-width:100%}
+button:hover{background:#eef6f2}button:disabled{opacity:.5;cursor:default}.primary{background:#12664f;color:white}.primary:hover{background:#104538}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{background:#f3f6f4;border-radius:10px;padding:12px}.stats b{display:block;font-size:18px;overflow-wrap:anywhere}
+meter{width:100%;height:20px}#log{overflow:auto;max-height:340px}table{width:100%;font-size:13px;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:11px 10px;border-bottom:1px solid #edf1ef}th{color:#657570;position:sticky;top:0;background:white}td:last-child{font:12px monospace;color:#536960}
+#note{min-height:22px;color:#12664f}#image{width:100%;margin-bottom:10px}#queue{width:100%}#err{color:#b23b2c}
+@media(max-width:790px){.grid{grid-template-columns:1fr}canvas{width:min(100%,240px)}.stats b{font-size:15px}section{padding:15px}nav{height:60px}}
+</style>
+<header><nav><strong>InkMate <span> / 裝置測試站</span></strong><span id="health">連線中</span></nav></header>
+<main>
+<div class="line"><h1>裝置監看</h1><label>查看裝置　<select id="device"><option value="simulator">瀏覽器模擬器</option></select></label></div>
+<p id="err" role="alert"></p>
+<div class="grid">
+<section>
+<div class="line"><h2>電子紙預覽</h2><small id="name"></small></div>
+<canvas id="paper" width="480" height="800" aria-label="黑白插畫預覽"></canvas>
+<select id="image" aria-label="選擇插畫"></select>
+<button id="queue" class="primary">指定下次回報圖片</button>
+<p id="note" aria-live="polite"></p>
+</section>
+<div class="right">
+<section>
+<div class="line"><h2>最近一次回報</h2><small id="last"></small></div>
+<div class="stats"><div><small>韌體版本</small><b id="version"></b></div><div><small>Wi-Fi 訊號</small><b id="rssi"></b></div><div><small>事件</small><b id="event"></b></div></div>
+<div class="line"><h2>麥克風</h2><small>24 kHz · 單聲道</small></div>
+<meter id="level" min="0" max="32768" value="0"></meter><p id="voice"></p>
+</section>
+<section>
+<h2>模擬裝置操作</h2>
+<div class="controls"><button data-act="timer">定時回報</button><button data-act="lever_up">↑ 上撥</button><button data-act="lever_down">↓ 下撥</button><button data-act="lever_short">短按</button><button data-act="voice">測試收音</button></div>
+<p>僅操作模擬器。收音測試會上傳一秒合成訊號，不會啟用電腦麥克風。</p>
+</section>
+<section><div class="line"><h2>事件紀錄</h2><small>依裝置篩選 · 每秒更新</small></div>
+<div id="log"><table><thead><tr><th>時間</th><th>操作</th><th>回應</th><th>事件編號</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div></div></main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const labels={timer:'定時回報',lever_up:'上撥',lever_down:'下撥',lever_press:'按下',lever_short:'短按',voice:'語音上傳'};
+const time=at=>new Date(at).toLocaleTimeString('zh-TW',{hour12:false});
+let state, shown, revision=0;
+async function request(url,options){
+  const response=await fetch(url,options);
+  if(!response.ok) throw Error(url+' HTTP '+response.status);
+  return response;
+}
+async function preview(name){
+  if(shown===name)return;
+  const bytes=new Uint8Array(await (await request('/image/'+name)).arrayBuffer());
+  if(bytes.length!==48000)throw Error('圖片大小錯誤');
+  const ctx=$('paper').getContext('2d'),frame=ctx.createImageData(480,800);
+  for(let y=0;y<800;y++)for(let x=0;x<480;x++){
+    const i=x*800+799-y, j=4*(y*480+x);
+    const white=bytes[i>>3]&(128>>(i%8));
+    frame.data.fill(white?255:0,j,j+3); frame.data[j+3]=255;
+  }
+  ctx.putImageData(frame,0,0);shown=name;
+}
+function options(id,pairs){
+  const el=$(id),old=el.value;
+  if(el.dataset.keys===JSON.stringify(pairs))return;
+  el.dataset.keys=JSON.stringify(pairs);
+  el.replaceChildren(...pairs.map(([value,title])=>new Option(title,value)));
+  if(pairs.some(([v])=>v===old))el.value=old;
+}
+async function refresh(){
+  const token=++revision;
+  const data=await (await request('/status')).json();
+  if(token!==revision)return;
+  state=data;
+  options('device',[['simulator','瀏覽器模擬器'],...state.devices.filter(d=>d.device!=='simulator').map(d=>[d.device,d.device]).sort()]);
+  options('image',state.images.map(n=>[n,n]));
+  const id=$('device').value,d=state.devices.find(v=>v.device===id);
+  const image=d?.image??state.images[0];
+  $('name').textContent=d?image:'範例 · '+image;
+  $('queue').disabled=!d;
+  $('note').textContent=d?.pending?'等待下次回報 · '+d.pending:d?'顯示站台回傳的圖片，實機刷新狀態需另確認。':'先執行一次模擬操作，或選擇已連線裝置。';
+  $('last').textContent=d?time(d.at):'尚無回報';
+  $('version').textContent=d?.version??'—';
+  $('rssi').textContent=d?.rssi!=null?d.rssi+' dBm':'—';
+  $('event').textContent=labels[d?.event]??'—';
+  $('level').value=d?.voice?.peak??0;
+  $('voice').textContent=d?.voice?time(d.voice.at)+'　'+d.voice.ms+' ms　峰值 '+d.voice.peak+' / 32768':'尚未收到錄音';
+  $('rows').replaceChildren(...state.history.filter(e=>e.device===id).map(e=>{
+    const row=document.createElement('tr');
+    for(const value of [time(e.at),labels[e.event], [e.image,e.audio?'提示音':''].filter(Boolean).join(' · '),e.id]){
+      row.insertCell().textContent=value;
+    }
+    return row;
+  }));
+  await preview(image);
+  $('health').textContent='●  API 已連線';
+}
+function report(e){$('err').textContent=e.message;$('health').textContent='請檢查連線'}
+const post=(url,body)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+const uid=()=>Date.now()+'-'+crypto.getRandomValues(new Uint32Array(1))[0];
+async function simulate(event){
+  const send=event=>post('/events',{device_id:'simulator',event,event_id:uid(),firmware_version:'模擬器'});
+  if(event==='lever_short'||event==='voice')await send('lever_press');
+  if(event==='voice'){
+    const pcm=new Int16Array(24000);
+    for(let i=0;i<pcm.length;i++)pcm[i]=12000*Math.sin(i*Math.PI/24);
+    await request('/voice',{method:'POST',headers:{'X-Device-Id':'simulator','X-Event-Id':uid(),'Content-Type':'application/octet-stream'},body:pcm});
+  }else await send(event);
+  $('device').value='simulator';
+  await refresh();
+}
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>simulate(b.dataset.act).catch(report));
+$('device').onchange=()=>refresh().catch(report);
+$('queue').onclick=()=>post('/selection',{device_id:$('device').value,image:$('image').value}).then(refresh).catch(report);
+async function poll(){
+  try{await refresh();$('err').textContent=''}catch(e){report(e)}
+  setTimeout(poll,1000);
+}
+poll();
+</script></html>

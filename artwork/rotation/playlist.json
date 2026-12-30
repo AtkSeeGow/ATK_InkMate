@@ -1,0 +1,12 @@
+{
+  "interval_seconds": 300,
+  "mode": "sequential",
+  "loop": true,
+  "images": [
+    { "file": "01-cafe.png", "sample_time": "07:30" },
+    { "file": "02-race.png", "sample_time": "10:30" },
+    { "file": "03-rain.png", "sample_time": "14:20" },
+    { "file": "04-shrine.png", "sample_time": "16:45" },
+    { "file": "05-night.png", "sample_time": "23:10" }
+  ]
+}
