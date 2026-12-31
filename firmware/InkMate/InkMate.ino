@@ -2,6 +2,7 @@
 #include <HTTPClient.h>
 #include "settings.h"
 #include "media.h"
+#include "display.h"
 
 struct Button {
   uint8_t pin;
@@ -25,6 +26,7 @@ QueueHandle_t events, mediaJobs, uploads;
 const char *timerEvent = "timer";
 
 void connectNetwork() {
+  showStage(Screen::Wifi);
   static unsigned next = 0;
   for (unsigned i = 0; i < 3; ++i) {
     const WifiProfile &net = networks[next++ % 3];
@@ -36,6 +38,7 @@ void connectNetwork() {
     if (WiFi.isConnected()) return;
   }
   Serial.println("No Wi-Fi connection. Check secrets.h");
+  showStage(Screen::Offline);
   delay(5000);
 }
 
@@ -98,6 +101,8 @@ void reportTask(void *) {
   for (;;) {
     if (!WiFi.isConnected()) {
       connectNetwork();
+      if (WiFi.isConnected())
+        showStage(millis() - last >= intervalMs ? Screen::Service : Screen::Ready);
       continue;
     }
     const char *event;
@@ -111,12 +116,14 @@ void reportTask(void *) {
     for (int attempt = 0; attempt < 3; ++attempt) {
       if (attempt) delay(250 * attempt);
       if (postEvent(event,id,device,{})) {
+        showStage(Screen::Ready);
         sent = true;
         break;
       }
     }
     if (!sent) {
       Serial.printf("Giving up %s, switching Wi-Fi\n",id);
+      showStage(Screen::Retry);
       WiFi.disconnect();
       delay(100);
       // Recheck the API after reconnecting, even if no input is pending.
@@ -133,6 +140,7 @@ void playTask(void *) {
 
 void setup() {
   Serial.begin(115200);
+  setupDisplay();
   setupAudio();
   for (auto &b : buttons) pinMode(b.pin,INPUT_PULLUP);
   WiFi.mode(WIFI_STA);
@@ -170,12 +178,15 @@ void loop() {
   }
   if (held && !longPress && now - pressedAt >= 600) {
     longPress = true;
-    Serial.println(startCapture(clip) ? "Recording" : "Microphone unavailable");
+    bool started = startCapture(clip);
+    if (started) showRecording(true);
+    Serial.println(started ? "Recording" : "Microphone unavailable");
   }
   if (clip.data) {
     bool ok = readCapture(clip);
     if (!held || !ok || clip.bytes >= maxClipBytes || now - pressedAt >= 15600) {
       stopCapture();
+      showRecording(false);
       Serial.printf("Recorded %u bytes\n",(unsigned)clip.bytes);
       if (!ok || !clip.bytes || !xQueueSend(uploads,&clip,0)) {
         Serial.println("Discarded recording");

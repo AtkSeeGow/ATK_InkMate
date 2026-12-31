@@ -5,7 +5,7 @@
 #include "settings.h"
 #include "media.h"
 #include "src/waveshare/es8311.h"
-#include "src/waveshare/EPD_3in97.h"
+#include "display.h"
 
 #include <atomic>
 static I2SClass output;
@@ -99,12 +99,8 @@ void playMedia(const Media &job) {
     return;
   }
   if (job.image[0] && displayed != job.image) {
-    constexpr size_t bytes = 800 * 480 / 8;
-    if (download(String("/image/")+job.image,buffer,bytes) == bytes) {
-      DEV_Module_Init();
-      EPD_3IN97_Init();
-      EPD_3IN97_Display(buffer);
-      EPD_3IN97_Sleep();
+    if (download(String("/image/")+job.image,buffer,imageBytes) == imageBytes) {
+      showArtwork(buffer);
       displayed = job.image;
     } else Serial.println("Invalid image or download failed");
   }
