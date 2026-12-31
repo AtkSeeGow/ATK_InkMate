@@ -21,7 +21,7 @@ function card(direction) {
 const cards = {up:card('up'),down:card('down')};
 const validId = s=>typeof s === 'string' && /^[a-zA-Z0-9_-]{1,48}$/.test(s);
 const maxClipBytes = 24000*2*15;
-export function mock({gallery, dashboard} = {}) {
+export function mock({gallery, dashboard, currentImage} = {}) {
   const events = new Map();
   const screens = new Map();
   const devices = new Map();
@@ -59,7 +59,7 @@ export function mock({gallery, dashboard} = {}) {
     if (req.method === 'GET') {
       if (dashboard && path === '/') return send(200,dashboard,{'Content-Type':'text/html; charset=utf-8'});
       if (dashboard && path === '/status') return send(200,Buffer.from(JSON.stringify({
-        devices:[...devices.values()].reverse(),history,images:names
+        devices:[...devices.values()].reverse(),history,images:names,currentImage:currentImage?.()
       })),{'Content-Type':'application/json'});
       if (path.startsWith('/image/') && images.has(path.slice(7)))
         return send(200,images.get(path.slice(7)),{'Content-Type':'application/octet-stream'});
@@ -111,8 +111,10 @@ export function mock({gallery, dashboard} = {}) {
         if (device?.pending) {
           screens.set(d,device.pending);
           delete device.pending;
+        } else if (currentImage && e === 'timer') {
+          screens.set(d,currentImage());
         } else if (gallery) {
-          const current = screens.get(d);
+          const current = screens.get(d) ?? currentImage?.();
           const step = e === 'lever_up' ? -1 : e === 'lever_down' || (e === 'timer' && current) ? 1 : 0;
           screens.set(d,names[(names.indexOf(current ?? names[0])+step+names.length)%names.length]);
         } else if (e === 'lever_up' || e === 'lever_down') screens.set(d,e.slice(6));

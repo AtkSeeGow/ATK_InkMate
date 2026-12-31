@@ -3,6 +3,7 @@
 #include "settings.h"
 #include "media.h"
 #include "display.h"
+#include "report_time.h"
 
 struct Button {
   uint8_t pin;
@@ -42,17 +43,17 @@ void connectNetwork() {
   delay(5000);
 }
 
-bool postEvent(const char *event, const char *id, const char *device, Clip clip) {
+bool postEvent(const char *event, const char *id, const char *device, Clip clip, uint32_t *nextDelay) {
   WiFiClient socket;
   HTTPClient http;
   if (!http.begin(socket, String(apiBase) + (clip.data ? "/voice" : "/events"))) return false;
   http.setConnectTimeout(1500);
   http.setTimeout(2500);
-  const char *headers[] = {"X-InkMate-Image","X-InkMate-Audio"};
-  http.collectHeaders(headers, 2);
+  const char *headers[] = {"X-InkMate-Image","X-InkMate-Audio","Date"};
+  http.collectHeaders(headers, 3);
   char body[224];
   snprintf(body,sizeof body,
-    R"({"device_id":"%s","event":"%s","event_id":"%s","firmware_version":"0.2.0","wifi_rssi":%d})",
+    R"({"device_id":"%s","event":"%s","event_id":"%s","firmware_version":"0.2.1","wifi_rssi":%d})",
     device,event,id,(int)WiFi.RSSI());
   int code;
   if (clip.data) {
@@ -72,6 +73,8 @@ bool postEvent(const char *event, const char *id, const char *device, Clip clip)
     if ((job.image[0] || job.audio[0]) && !xQueueSend(mediaJobs,&job,0))
       Serial.println("Media queue full");
   }
+  if (nextDelay && code >= 200 && code < 300)
+    *nextDelay = reportTime::nextDelay(http.header("Date").c_str(),intervalMs);
   http.end();
   return code >= 200 && code < 300;
 }
@@ -86,7 +89,7 @@ void uploadTask(void *) {
     bool sent = false;
     for (int i = 0; i < 3 && !sent; ++i) {
       if (i) delay(500*i);
-      sent = WiFi.isConnected() && postEvent("voice",id,device,clip);
+      sent = WiFi.isConnected() && postEvent("voice",id,device,clip,nullptr);
     }
     if (!sent) Serial.println("Voice upload failed, discarding clip");
     free(clip.data);
@@ -97,17 +100,16 @@ void reportTask(void *) {
   char device[20];
   snprintf(device,sizeof device,"%012llx",ESP.getEfuseMac());
   uint32_t boot = esp_random(), seq = 0;
-  uint32_t last = millis() - intervalMs;
+  uint32_t last = millis(), waitMs = 0;
   for (;;) {
     if (!WiFi.isConnected()) {
       connectNetwork();
       if (WiFi.isConnected())
-        showStage(millis() - last >= intervalMs ? Screen::Service : Screen::Ready);
+        showStage(millis() - last >= waitMs ? Screen::Service : Screen::Ready);
       continue;
     }
     const char *event;
-    if (millis() - last >= intervalMs) {
-      last = millis();
+    if (millis() - last >= waitMs) {
       event = timerEvent;
     } else if (!xQueueReceive(events,&event,pdMS_TO_TICKS(50))) continue;
     char id[32];
@@ -115,7 +117,11 @@ void reportTask(void *) {
     bool sent = false;
     for (int attempt = 0; attempt < 3; ++attempt) {
       if (attempt) delay(250 * attempt);
-      if (postEvent(event,id,device,{})) {
+      if (postEvent(event,id,device,{},event == timerEvent ? &waitMs : nullptr)) {
+        if (event == timerEvent) {
+          last = millis();
+          Serial.printf("Next timer in %lu ms\n",(unsigned long)waitMs);
+        }
         showStage(Screen::Ready);
         sent = true;
         break;
@@ -127,7 +133,7 @@ void reportTask(void *) {
       WiFi.disconnect();
       delay(100);
       // Recheck the API after reconnecting, even if no input is pending.
-      last = millis() - intervalMs;
+      waitMs = 0;
       delay(5000);
     }
   }

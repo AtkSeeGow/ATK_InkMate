@@ -11,6 +11,12 @@
 3. 點「測試收音」會上傳 1 秒合成 PCM。預期峰值 12000。瀏覽器只顯示測試結果，提示音由實機下載播放。
 4. 執行 `node --test api/server.test.mjs firmware/mock.test.mjs` 驗證兩種站台。
 
+## 時鐘展示
+
+在 PowerShell 先執行 `$env:INKMATE_CLOCK='1'` 再啟動站台。每次 timer 依台北時間選圖。16:00 至 23:45 每 15 分鐘換一個場景，00:00 顯示天文台，00:30 至 15:30 沿用 `artwork/clock` 的半小時圖。撥桿可以預覽前後時段，下一次 timer 會回到當前時段。韌體 v0.2.1 透過 HTTP `Date` 對齊每五分鐘的刻度，請保持站台系統時間正確。將 `$env:INKMATE_CLOCK='0'` 後重啟可恢復五張輪播。
+
+在 Windows 從專案根目錄執行 `./api/clock.ps1`，可將 `artwork/evening-src` 的分鏡輸出為 `artwork/evening` 下的 33 張直式圖和播放清單。每格的時間已畫在場景裡。
+
 ## CM5 與實機
 
 若要讓測試站監聽所有 IPv4 介面，在 PowerShell 執行以下命令。站台不限制來源 IP。韌體的 apiBase 要填主機實際的 Wi-Fi 或有線網路 IP，不可填 0.0.0.0 或 127.0.0.1。

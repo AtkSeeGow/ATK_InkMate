@@ -1,0 +1,138 @@
+{
+  "mode": "clock",
+  "interval_seconds": 900,
+  "images": [
+    {
+      "file": "ui-1600.png",
+      "sample_time": "16:00"
+    },
+    {
+      "file": "ui-1615.png",
+      "sample_time": "16:15"
+    },
+    {
+      "file": "ui-1630.png",
+      "sample_time": "16:30"
+    },
+    {
+      "file": "ui-1645.png",
+      "sample_time": "16:45"
+    },
+    {
+      "file": "ui-1700.png",
+      "sample_time": "17:00"
+    },
+    {
+      "file": "ui-1715.png",
+      "sample_time": "17:15"
+    },
+    {
+      "file": "ui-1730.png",
+      "sample_time": "17:30"
+    },
+    {
+      "file": "ui-1745.png",
+      "sample_time": "17:45"
+    },
+    {
+      "file": "ui-1800.png",
+      "sample_time": "18:00"
+    },
+    {
+      "file": "ui-1815.png",
+      "sample_time": "18:15"
+    },
+    {
+      "file": "ui-1830.png",
+      "sample_time": "18:30"
+    },
+    {
+      "file": "ui-1845.png",
+      "sample_time": "18:45"
+    },
+    {
+      "file": "ui-1900.png",
+      "sample_time": "19:00"
+    },
+    {
+      "file": "ui-1915.png",
+      "sample_time": "19:15"
+    },
+    {
+      "file": "ui-1930.png",
+      "sample_time": "19:30"
+    },
+    {
+      "file": "ui-1945.png",
+      "sample_time": "19:45"
+    },
+    {
+      "file": "ui-2000.png",
+      "sample_time": "20:00"
+    },
+    {
+      "file": "ui-2015.png",
+      "sample_time": "20:15"
+    },
+    {
+      "file": "ui-2030.png",
+      "sample_time": "20:30"
+    },
+    {
+      "file": "ui-2045.png",
+      "sample_time": "20:45"
+    },
+    {
+      "file": "ui-2100.png",
+      "sample_time": "21:00"
+    },
+    {
+      "file": "ui-2115.png",
+      "sample_time": "21:15"
+    },
+    {
+      "file": "ui-2130.png",
+      "sample_time": "21:30"
+    },
+    {
+      "file": "ui-2145.png",
+      "sample_time": "21:45"
+    },
+    {
+      "file": "ui-2200.png",
+      "sample_time": "22:00"
+    },
+    {
+      "file": "ui-2215.png",
+      "sample_time": "22:15"
+    },
+    {
+      "file": "ui-2230.png",
+      "sample_time": "22:30"
+    },
+    {
+      "file": "ui-2245.png",
+      "sample_time": "22:45"
+    },
+    {
+      "file": "ui-2300.png",
+      "sample_time": "23:00"
+    },
+    {
+      "file": "ui-2315.png",
+      "sample_time": "23:15"
+    },
+    {
+      "file": "ui-2330.png",
+      "sample_time": "23:30"
+    },
+    {
+      "file": "ui-2345.png",
+      "sample_time": "23:45"
+    },
+    {
+      "file": "ui-0000.png",
+      "sample_time": "00:00"
+    }
+  ]
+}

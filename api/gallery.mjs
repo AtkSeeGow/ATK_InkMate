@@ -36,8 +36,8 @@ function panelBytes(png) {
   return data;
 }
 
-export function gallery() {
-  const root = new URL('../artwork/rotation/',import.meta.url);
+function loadGallery(folder) {
+  const root = new URL('../artwork/'+folder+'/',import.meta.url);
   const {images} = JSON.parse(readFileSync(new URL('playlist.json',root)));
   const result = new Map();
   for (const {file} of images) {
@@ -46,4 +46,14 @@ export function gallery() {
   }
   if (!result.size) throw Error('Empty playlist');
   return result;
+}
+
+export function gallery(clock = false) {
+  if (!clock) return loadGallery('rotation');
+  const evening = loadGallery('evening');
+  const daytime = [...loadGallery('clock')].filter(([id])=>{
+    const time = id.slice(-4);
+    return time > '0000' && time < '1600';
+  });
+  return new Map([...daytime,...evening].sort(([a],[b])=>a.slice(-4).localeCompare(b.slice(-4))));
 }

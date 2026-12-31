@@ -1,4 +1,4 @@
-# InkMate 裝置端 v0.2
+# InkMate 裝置端 v0.2.1
 
 若要以五張漫畫插畫和網頁監看測試，請使用 [InkMate 測試 API 站台](../api/README.md) 取代下方第 3 步的箭頭站。兩者使用相同的裝置端協定。
 
@@ -27,7 +27,8 @@ arduino-cli compile --fqbn $board --output-dir .build/bin firmware/InkMate
 
 - 開機時依序檢查裝置啟動、連接 Wi-Fi、連接伺服器、準備完成四個階段。電子紙刷新期間會合併更新，快速連線可能直接跳到插畫。關閉基地台或測試站再開機，確認分別出現無法連線或伺服器無回應提示，恢復後應自動重試。已有插畫時斷線會保留插畫。
 - 長按中鍵開始收音，確認時雨羽衣側耳聆聽，對話框顯示「嗯，我在聽。」、放開提示和 15 秒上限。收音中切換插畫，放開後應顯示最新下載的圖片。未收到新圖時應恢復原畫面。畫面可能落後實際收音，極短的錄音可能略過提示，起訖以序列埠為準。
-- 開機連線後立即送出 timer，預設每五分鐘回報一次。第一組 Wi-Fi 不可用時檢查第二組能否接手。每組最多等十秒。
+- 開機連線後立即送出 timer。韌體依成功回應的 HTTP `Date` 標頭排定下一個五分鐘刻度，涵蓋每小時的 00、15、30、45 分。若在 16:14:14 收到回應，序列埠應顯示 `Next timer in 46000 ms`，下次約 16:15 回報。按鍵與收音不會重設計時。若時間標頭缺漏或時分秒無效，改為五分鐘後再試。網路傳輸與電子紙刷新仍需時間。
+- 第一組 Wi-Fi 不可用時檢查第二組能否接手。每組最多等十秒。
 - 測試站預設顯示向上箭頭。下撥顯示向下箭頭，上撥切回。重複上撥仍應收到獨立請求，同圖不重刷。
 - 按下立即送出 `lever_press`。600 ms 內放開會再送 `lever_short`，測試站回傳約 0.25 秒提示音。電子紙刷新時也要能收到操作。
 - 長按滿 600 ms 後，序列埠顯示 `Recording` 才開始說話。放開或錄滿 15 秒會停止並上傳，繼續按住不重錄。錄音會中斷正在播放的聲音。請測試連續兩段錄音、長按超時及上傳期間操作撥桿。
@@ -43,7 +44,7 @@ arduino-cli compile --fqbn $board --output-dir .build/bin firmware/InkMate
 `POST /events` 傳 JSON，例如
 
 ```json
-{"device_id":"112233445566","event":"lever_up","event_id":"815bf962-1","firmware_version":"0.2.0","wifi_rssi":-56}
+{"device_id":"112233445566","event":"lever_up","event_id":"815bf962-1","firmware_version":"0.2.1","wifi_rssi":-56}
 ```
 
 事件為 timer、lever_up、lever_down、lever_press、lever_short。站台應將短按功能綁在 lever_short，避免長按誤觸。

@@ -1,0 +1,198 @@
+{
+  "mode": "clock",
+  "interval_seconds": 1800,
+  "images": [
+    {
+      "file": "clock-0000.png",
+      "sample_time": "00:00"
+    },
+    {
+      "file": "clock-0030.png",
+      "sample_time": "00:30"
+    },
+    {
+      "file": "clock-0100.png",
+      "sample_time": "01:00"
+    },
+    {
+      "file": "clock-0130.png",
+      "sample_time": "01:30"
+    },
+    {
+      "file": "clock-0200.png",
+      "sample_time": "02:00"
+    },
+    {
+      "file": "clock-0230.png",
+      "sample_time": "02:30"
+    },
+    {
+      "file": "clock-0300.png",
+      "sample_time": "03:00"
+    },
+    {
+      "file": "clock-0330.png",
+      "sample_time": "03:30"
+    },
+    {
+      "file": "clock-0400.png",
+      "sample_time": "04:00"
+    },
+    {
+      "file": "clock-0430.png",
+      "sample_time": "04:30"
+    },
+    {
+      "file": "clock-0500.png",
+      "sample_time": "05:00"
+    },
+    {
+      "file": "clock-0530.png",
+      "sample_time": "05:30"
+    },
+    {
+      "file": "clock-0600.png",
+      "sample_time": "06:00"
+    },
+    {
+      "file": "clock-0630.png",
+      "sample_time": "06:30"
+    },
+    {
+      "file": "clock-0700.png",
+      "sample_time": "07:00"
+    },
+    {
+      "file": "clock-0730.png",
+      "sample_time": "07:30"
+    },
+    {
+      "file": "clock-0800.png",
+      "sample_time": "08:00"
+    },
+    {
+      "file": "clock-0830.png",
+      "sample_time": "08:30"
+    },
+    {
+      "file": "clock-0900.png",
+      "sample_time": "09:00"
+    },
+    {
+      "file": "clock-0930.png",
+      "sample_time": "09:30"
+    },
+    {
+      "file": "clock-1000.png",
+      "sample_time": "10:00"
+    },
+    {
+      "file": "clock-1030.png",
+      "sample_time": "10:30"
+    },
+    {
+      "file": "clock-1100.png",
+      "sample_time": "11:00"
+    },
+    {
+      "file": "clock-1130.png",
+      "sample_time": "11:30"
+    },
+    {
+      "file": "clock-1200.png",
+      "sample_time": "12:00"
+    },
+    {
+      "file": "clock-1230.png",
+      "sample_time": "12:30"
+    },
+    {
+      "file": "clock-1300.png",
+      "sample_time": "13:00"
+    },
+    {
+      "file": "clock-1330.png",
+      "sample_time": "13:30"
+    },
+    {
+      "file": "clock-1400.png",
+      "sample_time": "14:00"
+    },
+    {
+      "file": "clock-1430.png",
+      "sample_time": "14:30"
+    },
+    {
+      "file": "clock-1500.png",
+      "sample_time": "15:00"
+    },
+    {
+      "file": "clock-1530.png",
+      "sample_time": "15:30"
+    },
+    {
+      "file": "clock-1600.png",
+      "sample_time": "16:00"
+    },
+    {
+      "file": "clock-1630.png",
+      "sample_time": "16:30"
+    },
+    {
+      "file": "clock-1700.png",
+      "sample_time": "17:00"
+    },
+    {
+      "file": "clock-1730.png",
+      "sample_time": "17:30"
+    },
+    {
+      "file": "clock-1800.png",
+      "sample_time": "18:00"
+    },
+    {
+      "file": "clock-1830.png",
+      "sample_time": "18:30"
+    },
+    {
+      "file": "clock-1900.png",
+      "sample_time": "19:00"
+    },
+    {
+      "file": "clock-1930.png",
+      "sample_time": "19:30"
+    },
+    {
+      "file": "clock-2000.png",
+      "sample_time": "20:00"
+    },
+    {
+      "file": "clock-2030.png",
+      "sample_time": "20:30"
+    },
+    {
+      "file": "clock-2100.png",
+      "sample_time": "21:00"
+    },
+    {
+      "file": "clock-2130.png",
+      "sample_time": "21:30"
+    },
+    {
+      "file": "clock-2200.png",
+      "sample_time": "22:00"
+    },
+    {
+      "file": "clock-2230.png",
+      "sample_time": "22:30"
+    },
+    {
+      "file": "clock-2300.png",
+      "sample_time": "23:00"
+    },
+    {
+      "file": "clock-2330.png",
+      "sample_time": "23:30"
+    }
+  ]
+}

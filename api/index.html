@@ -84,7 +84,7 @@ async function refresh(){
   options('device',[['simulator','瀏覽器模擬器'],...state.devices.filter(d=>d.device!=='simulator').map(d=>[d.device,d.device]).sort()]);
   options('image',state.images.map(n=>[n,n]));
   const id=$('device').value,d=state.devices.find(v=>v.device===id);
-  const image=d?.image??state.images[0];
+  const image=d?.image??state.currentImage??state.images[0];
   $('name').textContent=d?image:'範例 · '+image;
   $('queue').disabled=!d;
   $('note').textContent=d?.pending?'等待下次回報 · '+d.pending:d?'顯示站台回傳的圖片，實機刷新狀態需另確認。':'先執行一次模擬操作，或選擇已連線裝置。';
